@@ -1,5 +1,5 @@
 /* Manga Library. Black ink ground, off-white paper for text, one seal-red accent for the
-   main action, speed lines only in the hero. Mobile first; wider layouts from 640px and 900px. */
+   main action, speed lines only in the intro band. Mobile first; wider layouts from 640px and 900px. */
 :root {
   --ink: #0c0c0e;
   --panel: #171719;
@@ -28,19 +28,23 @@ img { display: block; max-width: 100%; height: auto; }
 h1, h2, h3, p { margin: 0; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+[id] { scroll-margin-top: 116px; }
 
 .wrap { width: min(100% - 32px, 960px); margin-inline: auto; }
 @media (min-width: 900px) { .wrap { width: min(100% - 64px, 1120px); } }
 
-/* Top bar */
+/* Top bar: site name (the home link) and the main menu. One row on wide screens,
+   the menu scrolls sideways on a phone. Sticky on every page. */
 .topbar {
   position: sticky; top: 0; z-index: 20;
-  background: rgba(12, 12, 14, .94);
+  background: rgba(12, 12, 14, .96);
   border-bottom: 1px solid var(--line);
 }
-.topbar-in { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+.topbar-in {
+  display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px;
+}
 .brand {
-  display: inline-flex; align-items: center; gap: 10px;
+  flex: none; min-height: 52px; display: inline-flex; align-items: center; gap: 10px;
   font-family: var(--font-display); font-size: 1.25rem; letter-spacing: .04em;
   text-decoration: none; text-transform: uppercase;
 }
@@ -50,11 +54,38 @@ h1, h2, h3, p { margin: 0; }
   background: var(--seal); color: var(--ink);
   font-family: var(--font-display); font-size: .8125rem; border-radius: 3px;
 }
-.topbar-link {
-  margin-left: auto; min-height: 44px; display: inline-flex; align-items: center;
-  color: var(--muted); text-decoration: none; font-size: .875rem; letter-spacing: .04em;
+.site-nav {
+  width: 100%; order: 3;
+  display: flex; gap: 2px;
+  overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
 }
-.topbar-link:hover { color: var(--paper); }
+.site-nav::-webkit-scrollbar { display: none; }
+.site-nav a {
+  flex: none; min-height: 44px; display: inline-flex; align-items: center;
+  padding: 0 12px; border-bottom: 2px solid transparent;
+  color: var(--muted); text-decoration: none; font-size: .9375rem; letter-spacing: .03em;
+  white-space: nowrap;
+}
+.site-nav a:hover { color: var(--paper); }
+.site-nav a[aria-current="page"] { color: var(--paper); border-bottom-color: var(--seal); }
+@media (min-width: 640px) {
+  .site-nav { width: auto; order: 0; margin-left: auto; overflow: visible; }
+}
+
+/* Breadcrumb */
+.crumbs { padding-top: 14px; font-size: .875rem; color: var(--muted); }
+.crumbs-list {
+  list-style: none; margin: 0; padding: 0;
+  display: flex; flex-wrap: wrap; align-items: center;
+}
+.crumbs-list li { display: inline-flex; align-items: center; min-width: 0; }
+.crumbs-list li + li::before { content: "›"; padding: 0 8px; color: var(--muted); }
+.crumbs-list a, .crumbs-list span {
+  display: inline-flex; align-items: center; min-height: 32px;
+  overflow-wrap: anywhere;
+}
+.crumbs-list a { color: var(--paper); text-decoration: none; border-bottom: 1px solid var(--seal); }
+.crumbs-list [aria-current] { color: var(--muted); }
 
 /* Shared text */
 .eyebrow {
@@ -87,6 +118,8 @@ h1, h2, h3, p { margin: 0; }
   font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
   padding: 3px 9px; background: var(--paper); color: var(--ink); border-radius: 2px;
 }
+.badge-seal { background: var(--seal); }
+.note { margin-top: 16px; color: var(--muted); font-size: .9375rem; }
 
 /* Buttons */
 .btn {
@@ -132,10 +165,10 @@ h1, h2, h3, p { margin: 0; }
 }
 .cover-ph-hi { font-size: clamp(.75rem, 6cqw, 1rem); font-weight: 700; color: var(--seal); line-height: 1.25; }
 
-/* Hero: featured series */
+/* Intro band on the home page */
 .hero {
   position: relative; overflow: hidden;
-  padding: 36px 0 44px;
+  padding: 36px 0 40px;
   border-bottom: 1px solid var(--line);
 }
 .speed {
@@ -146,17 +179,13 @@ h1, h2, h3, p { margin: 0; }
           mask-image: radial-gradient(ellipse at 50% 42%, transparent 16%, #000 74%);
 }
 .hero-in { position: relative; }
-.feature { display: grid; gap: 22px; align-items: end; }
-.feature-cover { display: block; width: min(200px, 56vw); }
-.feature-body { min-width: 0; }
 @media (min-width: 900px) {
-  .feature { grid-template-columns: 260px minmax(0, 1fr); gap: 48px; }
-  .feature-cover { width: 100%; }
   .title { font-size: 5rem; }
 }
 
 /* Sections */
 .section { padding: 40px 0 56px; }
+.section-alt { background: var(--panel); border-block: 1px solid var(--line); padding: 32px 0 36px; }
 .section-head {
   display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
   margin-bottom: 18px;
@@ -167,7 +196,18 @@ h1, h2, h3, p { margin: 0; }
 }
 .count { color: var(--muted); font-size: .9375rem; white-space: nowrap; }
 
-/* Library grid */
+/* Genre chips: they filter All Manga and Coming Soon */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  min-height: 44px; padding: 0 16px;
+  background: var(--ink); color: var(--paper);
+  border: 1px solid var(--line); border-radius: 999px;
+  font: inherit; font-size: .9375rem; cursor: pointer;
+}
+.chip:hover { border-color: var(--seal); }
+.chip[aria-pressed="true"] { background: var(--seal); border-color: var(--seal); color: var(--ink); font-weight: 700; }
+
+/* Library grid (All Manga, Coming Soon) */
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
 @media (min-width: 640px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 18px; } }
 @media (min-width: 900px) { .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -187,7 +227,7 @@ h1, h2, h3, p { margin: 0; }
 .card-body .btn { margin-top: 8px; }
 
 /* Series page */
-.series-head { padding: 28px 0 36px; border-bottom: 1px solid var(--line); }
+.series-head { padding: 22px 0 36px; border-bottom: 1px solid var(--line); }
 .series-grid { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; align-items: start; }
 .series-info { min-width: 0; }
 .series-title {
@@ -201,7 +241,7 @@ h1, h2, h3, p { margin: 0; }
   .series-title { font-size: 3.25rem; }
 }
 
-/* Chapter list */
+/* Chapter list (series page and Latest Updates) */
 .chapters { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .chapters li { border-bottom: 1px solid var(--line); }
 .ch {
@@ -230,27 +270,34 @@ h1, h2, h3, p { margin: 0; }
 
 /* Footer */
 .foot {
+  margin-top: 24px;
   border-top: 1px solid var(--line);
   padding: 28px 0 40px;
   color: var(--muted); font-size: .875rem;
 }
-.foot a { color: var(--paper); }
+.foot-in { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.foot-links a { color: var(--paper); min-height: 36px; display: inline-flex; align-items: center; }
 
 /* Reader */
-.reader-head { padding: 28px 0 20px; }
+.reader-head { padding: 22px 0 20px; }
 .kicker {
   font-size: .875rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
 }
-.kicker a { color: var(--paper); text-decoration: none; border-bottom: 1px solid var(--seal); }
 .reader-title {
   margin-top: 6px;
   font-family: var(--font-display); font-weight: 400;
   font-size: 2.5rem; line-height: 1; text-transform: uppercase; text-wrap: balance;
 }
+.reader-links { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
+.reader-links .btn { min-height: 44px; padding: 0 16px; font-size: .9375rem; }
+.reader-links .btn-ghost:hover { border-color: var(--seal); }
+.empty .reader-links { margin-top: 20px; }
 .pages { width: min(100%, 800px); margin: 0 auto; background: #1b1b1e; }
 .pages img { width: 100%; }
 .end { padding: 32px 0 120px; }
 .end-note { color: var(--muted); margin-bottom: 16px; }
+.end .reader-links { margin-top: 20px; }
 
 /* Chapter navigation: fixed at the bottom on the reader, inline at the end of a chapter */
 .pager {
@@ -262,15 +309,18 @@ h1, h2, h3, p { margin: 0; }
 .pager > * {
   flex: 1 1 0; min-width: 0; min-height: 44px;
   display: flex; align-items: center; justify-content: center; text-align: center;
-  padding: 0 8px; border: 1px solid var(--line); border-radius: 2px;
-  text-decoration: none; font-size: .9375rem; color: var(--paper); background: transparent;
-  font-family: var(--font-text);
+  padding: 0 6px; border: 1px solid var(--line); border-radius: 2px;
+  text-decoration: none; font-size: .875rem; line-height: 1.2; color: var(--paper); background: transparent;
+  font-family: var(--font-text); text-wrap: balance;
 }
 .pager a:hover { border-color: var(--seal); }
 .pager .off { color: var(--muted); border-style: dashed; }
 .pager-next { border-color: var(--seal) !important; background: var(--seal) !important; color: var(--ink) !important; font-weight: 700; }
 .pager-next.off-next { background: transparent !important; color: var(--muted) !important; border-color: var(--line) !important; font-weight: 400 !important; }
-@media (min-width: 640px) { .pager { justify-content: center; } .pager > * { flex: 0 0 180px; } }
+@media (min-width: 640px) {
+  .pager { justify-content: center; }
+  .pager > * { flex: 0 0 180px; font-size: .9375rem; }
+}
 
 /* Preview helper */
 .field { display: grid; gap: 6px; margin-top: 16px; }
@@ -282,7 +332,6 @@ h1, h2, h3, p { margin: 0; }
   font: inherit; font-size: 1rem;
 }
 .field input:focus { outline: 2px solid var(--seal); outline-offset: 1px; }
-.note { margin-top: 16px; color: var(--muted); font-size: .9375rem; }
 .status { margin-top: 16px; font-weight: 700; }
 .visually-hidden {
   position: absolute !important; width: 1px; height: 1px; overflow: hidden;
