@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Manga Library</title>
-<meta name="description" content="Manga library: featured series, all series, and chapters to read online.">
+<meta name="description" content="Manga library: latest updates, all manga by genre, and series coming soon. Read online.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e2432f'/%3E%3Ctext x='16' y='22' font-size='13' font-family='Arial' font-weight='700' text-anchor='middle' fill='%230c0c0e'%3EML%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,39 +16,93 @@
 
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="./"><span class="seal" aria-hidden="true">ML</span>Manga Library</a>
-    <a class="topbar-link" href="#library">All series</a>
+    <a class="brand" href="index.html"><span class="seal" aria-hidden="true">ML</span>Manga Library</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="index.html#library">All Manga</a>
+      <a href="index.html#genres">Genres</a>
+      <a href="index.html#latest">Latest</a>
+    </nav>
   </div>
 </header>
 
-<main>
-  <section class="hero" aria-label="Featured series">
+<main id="top">
+  <section class="hero" aria-label="Welcome">
     <div class="speed" aria-hidden="true"></div>
-    <div class="wrap hero-in" id="feature">
-      <p class="eyebrow">Loading</p>
+    <div class="wrap hero-in">
+      <p class="eyebrow">Read online</p>
+      <h1 class="title">Manga Library</h1>
+      <p class="lede">Pick a series and start reading. The newest chapters are at the top.</p>
+      <div class="actions">
+        <a class="btn" href="#latest">Latest Updates</a>
+        <a class="btn btn-ghost" href="#library">All Manga</a>
+      </div>
     </div>
   </section>
 
-  <section class="section" id="library">
+  <section class="section" id="latest" aria-labelledby="h-latest">
     <div class="wrap">
       <div class="section-head">
-        <h2>All series</h2>
+        <h2 id="h-latest">Latest Updates</h2>
+        <p class="count" id="latest-count"></p>
+      </div>
+      <ol class="chapters" id="updates" hidden></ol>
+      <div class="empty" id="updates-empty" hidden>
+        <p class="empty-title">No chapters yet</p>
+        <p>New chapters will show up here.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt" id="genres" aria-labelledby="h-genres">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="h-genres">Genres</h2>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Filter manga by genre"></div>
+      <p class="note" id="genre-note" aria-live="polite">Showing all genres.</p>
+    </div>
+  </section>
+
+  <section class="section" id="library" aria-labelledby="h-library">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="h-library">All Manga</h2>
         <p class="count" id="lib-count"></p>
       </div>
-
       <div class="cards" id="grid" hidden></div>
+      <div class="empty" id="grid-empty" hidden>
+        <p class="empty-title">Nothing here yet</p>
+        <p id="grid-empty-note">No manga with chapters in this genre yet.</p>
+      </div>
+    </div>
+  </section>
 
-      <div class="empty" id="empty" hidden>
+  <section class="section" id="coming-soon" aria-labelledby="h-soon" hidden>
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="h-soon">Coming Soon</h2>
+        <p class="count" id="soon-count"></p>
+      </div>
+      <div class="cards" id="soon" hidden></div>
+      <div class="empty" id="soon-empty" hidden>
         <p class="empty-title">Coming soon</p>
-        <p>New series will show up here.</p>
+        <p>No series in this genre is waiting for chapters.</p>
       </div>
     </div>
   </section>
 </main>
 
 <footer class="foot">
-  <div class="wrap">
-    Manga Library · <a href="preview/">Preview</a>
+  <div class="wrap foot-in">
+    <span>Manga Library</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="index.html#library">All Manga</a>
+      <a href="index.html#genres">Genres</a>
+      <a href="index.html#latest">Latest</a>
+      <a href="preview/">Preview</a>
+    </nav>
   </div>
 </footer>
 
@@ -56,62 +110,51 @@
 <script>
 (function () {
   var L = window.MangaLib;
-  var feature = document.getElementById('feature');
-  var grid = document.getElementById('grid');
-  var empty = document.getElementById('empty');
-  var count = document.getElementById('lib-count');
+  function $(id) { return document.getElementById(id); }
 
-  function renderFeature(s) {
-    feature.textContent = '';
-    var layout = L.el('div', 'feature');
+  var updates = $('updates');
+  var updatesEmpty = $('updates-empty');
+  var latestCount = $('latest-count');
+  var chipsEl = $('chips');
+  var genreNote = $('genre-note');
+  var grid = $('grid');
+  var gridEmpty = $('grid-empty');
+  var gridEmptyNote = $('grid-empty-note');
+  var libCount = $('lib-count');
+  var soonSection = $('coming-soon');
+  var soonEl = $('soon');
+  var soonEmpty = $('soon-empty');
+  var soonCount = $('soon-count');
 
-    if (s) {
-      var n = s.chapterList.length;
-      var coverLink = L.el('a', 'feature-cover');
-      coverLink.href = L.seriesUrl(s.slug);
-      coverLink.setAttribute('aria-label', s.title + ': series page');
-      coverLink.appendChild(L.cover(s));
-      layout.appendChild(coverLink);
-    }
+  var items = [];          // { s, node, kind: 'grid' | 'soon' }
+  var active = 'All';      // selected genre chip
 
-    var body = L.el('div', 'feature-body');
-    body.appendChild(L.el('p', 'eyebrow', s ? 'Featured series' : 'Manga Library'));
-    body.appendChild(L.el('h1', 'title', s ? s.title : 'Coming soon'));
-
-    if (s && s.title_hi) {
-      var hi = L.el('p', 'title-hi', s.title_hi);
-      hi.lang = 'hi';
-      body.appendChild(hi);
-    }
-
-    if (s) {
-      var meta = L.el('div', 'meta-row');
-      meta.appendChild(L.statusBadge(s));
-      meta.appendChild(L.el('span', 'stat', L.countText(n)));
-      body.appendChild(meta);
-      body.appendChild(L.tags(s.genres));
-      if (s.synopsis) body.appendChild(L.el('p', 'lede', s.synopsis));
-
-      var actions = L.el('div', 'actions');
-      if (n) {
-        var read = L.el('a', 'btn', 'Read');
-        read.href = L.readUrl(s.slug, s.chapterList[0].number);
-        actions.appendChild(read);
-      } else {
-        actions.appendChild(L.comingSoon());
-      }
-      var details = L.el('a', 'btn btn-ghost', 'Series page');
-      details.href = L.seriesUrl(s.slug);
-      actions.appendChild(details);
-      body.appendChild(actions);
-    } else {
-      body.appendChild(L.el('p', 'lede', 'New manga series will show up here.'));
-    }
-
-    layout.appendChild(body);
-    feature.appendChild(layout);
+  function genresOf(list) {
+    var seen = {};
+    list.forEach(function (s) {
+      (s.genres || []).forEach(function (g) { seen[g] = true; });
+    });
+    return Object.keys(seen).sort();
   }
 
+  // One line in Latest Updates: the newest chapter of a series.
+  function updateRow(s) {
+    var c = L.newestChapter(s);
+    var li = L.el('li');
+    var a = L.el('a', 'ch');
+    a.href = L.readUrl(s.slug, c.number);
+    a.appendChild(L.el('span', 'ch-num', L.pad(c.number)));
+    var body = L.el('span');
+    body.appendChild(L.el('span', 'ch-title', s.title));
+    var meta = L.chapterName(c) + (c.date ? ' · ' + c.date : '');
+    body.appendChild(L.el('span', 'ch-meta', meta));
+    a.appendChild(body);
+    a.appendChild(L.el('span', 'ch-go', 'Read →'));
+    li.appendChild(a);
+    return li;
+  }
+
+  // One series card. Read goes to chapter 1; without chapters it shows Coming soon.
   function card(s) {
     var n = s.chapterList.length;
     var article = L.el('article', 'card');
@@ -123,6 +166,7 @@
     article.appendChild(coverLink);
 
     var body = L.el('div', 'card-body');
+    if (s.featured) body.appendChild(L.el('span', 'badge badge-seal', 'Featured'));
     var title = L.el('a', 'card-title', s.title);
     title.href = L.seriesUrl(s.slug);
     body.appendChild(title);
@@ -148,25 +192,116 @@
     return article;
   }
 
+  function chip(label) {
+    var b = L.el('button', 'chip', label);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(label === active));
+    b.addEventListener('click', function () {
+      active = label;
+      applyFilter();
+    });
+    return b;
+  }
+
+  function renderChips(list) {
+    chipsEl.textContent = '';
+    ['All'].concat(genresOf(list)).forEach(function (g) {
+      chipsEl.appendChild(chip(g));
+    });
+  }
+
+  // Genre chips filter All Manga and Coming Soon. Latest Updates always shows everything.
+  function applyFilter() {
+    Array.prototype.forEach.call(chipsEl.children, function (b) {
+      b.setAttribute('aria-pressed', String(b.textContent === active));
+    });
+
+    var shownGrid = 0;
+    var shownSoon = 0;
+    var totalGrid = 0;
+    var totalSoon = 0;
+    items.forEach(function (it) {
+      var ok = active === 'All' || (it.s.genres || []).indexOf(active) !== -1;
+      it.node.hidden = !ok;
+      if (it.kind === 'grid') { totalGrid++; if (ok) shownGrid++; }
+      else { totalSoon++; if (ok) shownSoon++; }
+    });
+
+    if (totalGrid) {
+      grid.hidden = false;
+      gridEmpty.hidden = shownGrid > 0;
+      libCount.textContent = active === 'All'
+        ? totalGrid + ' series'
+        : shownGrid + ' of ' + totalGrid + ' series';
+    } else {
+      grid.hidden = true;
+      gridEmpty.hidden = false;
+      gridEmptyNote.textContent = 'No series with chapters yet. New series will show up here.';
+      libCount.textContent = '';
+    }
+
+    if (totalSoon) {
+      soonSection.hidden = false;
+      soonEl.hidden = shownSoon === 0;
+      soonEmpty.hidden = shownSoon > 0;
+      soonCount.textContent = active === 'All'
+        ? totalSoon + ' coming'
+        : shownSoon + ' of ' + totalSoon + ' coming';
+    } else {
+      soonSection.hidden = true;
+    }
+
+    genreNote.textContent = active === 'All'
+      ? 'Showing all genres. Tap a genre to see only those.'
+      : 'Showing ' + active + ' only. Tap All to see everything.';
+  }
+
+  function render(list) {
+    var withChapters = list.filter(function (s) { return s.chapterList.length; });
+    var soonList = list.filter(function (s) { return !s.chapterList.length; });
+
+    // Latest Updates: one line per series, newest chapter first.
+    var latest = L.byLatest(list).slice(0, 6);
+    if (latest.length) {
+      latest.forEach(function (s) { updates.appendChild(updateRow(s)); });
+      updates.hidden = false;
+      updatesEmpty.hidden = true;
+      latestCount.textContent = latest.length + ' series';
+    } else {
+      updates.hidden = true;
+      updatesEmpty.hidden = false;
+    }
+
+    renderChips(list);
+
+    withChapters.forEach(function (s) {
+      var node = card(s);
+      grid.appendChild(node);
+      items.push({ s: s, node: node, kind: 'grid' });
+    });
+    soonList.forEach(function (s) {
+      var node = card(s);
+      soonEl.appendChild(node);
+      items.push({ s: s, node: node, kind: 'soon' });
+    });
+
+    applyFilter();
+  }
+
   function showEmpty() {
-    feature.textContent = '';
-    renderFeature(null);
+    updates.hidden = true;
+    updatesEmpty.hidden = false;
     grid.hidden = true;
-    empty.hidden = false;
-    count.textContent = '';
+    gridEmpty.hidden = false;
+    gridEmptyNote.textContent = 'New series will show up here.';
+    soonSection.hidden = true;
+    renderChips([]);
+    genreNote.textContent = '';
   }
 
   L.loadLibraryWithChapters().then(function (list) {
     if (!list.length) return showEmpty();
-
-    var featured = null;
-    list.forEach(function (s) { if (s.featured && !featured) featured = s; });
-    renderFeature(featured || list[0]);
-
-    list.forEach(function (s) { grid.appendChild(card(s)); });
-    grid.hidden = false;
-    empty.hidden = true;
-    count.textContent = list.length + ' series';
+    render(list);
   }).catch(showEmpty);
 })();
 </script>
