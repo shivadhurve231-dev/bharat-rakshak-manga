@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Chapter · Bharat Rakshak</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e2432f'/%3E%3Ctext x='16' y='22' font-size='13' font-family='Arial' font-weight='700' text-anchor='middle' fill='%230c0c0e'%3EBR%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Hind:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="./"><span class="seal" aria-hidden="true">BR</span>Bharat Rakshak</a>
+    <a class="topbar-link" href="./">Chapters</a>
+  </div>
+</header>
+
+<main class="reader">
+  <div class="wrap reader-head" id="head">
+    <p class="kicker" id="kicker">Chapter</p>
+    <h1 class="reader-title" id="title">Loading…</h1>
+  </div>
+
+  <div id="empty" class="wrap" hidden>
+    <div class="empty">
+      <p class="empty-title" id="empty-title">Chapter jald aa raha hai</p>
+      <p>Pages taiyar hote hi yahan dikhenge.</p>
+      <p style="margin-top:20px"><a class="btn btn-ghost" href="./">Chapters par wapas</a></p>
+    </div>
+  </div>
+
+  <div id="pages" class="pages" aria-label="Chapter pages"></div>
+
+  <div class="wrap end" id="end" hidden>
+    <p class="end-note" id="end-note"></p>
+    <div class="pager" id="pager-end" style="position:static;border:0;background:none;padding:0"></div>
+  </div>
+</main>
+
+<nav class="pager" id="pager" aria-label="Chapter navigation" hidden></nav>
+
+<script>
+(async function () {
+  var params = new URLSearchParams(location.search);
+  var num = parseInt(params.get('ch'), 10) || 1;
+
+  var data = { chapters: [] };
+  try {
+    var r = await fetch('chapters.json', { cache: 'no-cache' });
+    if (r.ok) data = await r.json();
+  } catch (e) { /* treat as no chapters */ }
+
+  var chapters = (data.chapters || [])
+    .filter(function (c) { return c.pages && c.pages.length; })
+    .sort(function (a, b) { return a.number - b.number; });
+
+  var idx = -1;
+  for (var i = 0; i < chapters.length; i++) {
+    if (chapters[i].number === num) { idx = i; break; }
+  }
+
+  var kicker = document.getElementById('kicker');
+  var title = document.getElementById('title');
+  var pagesEl = document.getElementById('pages');
+  var empty = document.getElementById('empty');
+  var head = document.getElementById('head');
+
+  if (idx === -1) {
+    document.title = 'Chapter ' + num + ' · Bharat Rakshak';
+    head.hidden = true;
+    pagesEl.hidden = true;
+    document.getElementById('empty-title').textContent = 'Chapter ' + num + ' jald aa raha hai';
+    empty.hidden = false;
+    return;
+  }
+
+  var cur = chapters[idx];
+  var prev = chapters[idx - 1];
+  var next = chapters[idx + 1];
+
+  document.title = (cur.title || ('Chapter ' + cur.number)) + ' · Bharat Rakshak';
+  kicker.textContent = 'Chapter ' + String(cur.number).padStart(2, '0');
+  title.textContent = cur.title || ('Chapter ' + cur.number);
+
+  cur.pages.forEach(function (src, i) {
+    var img = document.createElement('img');
+    img.src = src;
+    img.alt = 'Chapter ' + cur.number + ', page ' + (i + 1);
+    img.loading = i < 2 ? 'eager' : 'lazy';
+    img.decoding = 'async';
+    pagesEl.appendChild(img);
+  });
+
+  function pagerLink(ch, label, cls) {
+    var el;
+    if (ch) {
+      el = document.createElement('a');
+      el.href = 'chapter.html?ch=' + ch.number;
+      el.textContent = label;
+    } else {
+      el = document.createElement('span');
+      el.className = 'off';
+      el.textContent = cls === 'next' ? 'Agla chapter jald aa raha hai' : 'Pehla chapter nahi';
+    }
+    if (cls === 'next' && ch) el.className = 'pager-next';
+    if (cls === 'next' && !ch) el.className = 'off pager-next';
+    return el;
+  }
+
+  function fillPager(container) {
+    container.innerHTML = '';
+    container.appendChild(pagerLink(prev, '← Pehla', 'prev'));
+    container.appendChild(pagerLink(next, 'Agla →', 'next'));
+  }
+
+  var pager = document.getElementById('pager');
+  fillPager(pager);
+  pager.hidden = false;
+
+  var end = document.getElementById('end');
+  document.getElementById('end-note').textContent = next
+    ? 'Chapter khatam. Agle chapter par jaayein.'
+    : 'Chapter khatam. Agla chapter jald aa raha hai.';
+  fillPager(document.getElementById('pager-end'));
+  end.hidden = false;
+})();
+</script>
+</body>
+</html>
