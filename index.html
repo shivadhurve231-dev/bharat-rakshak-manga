@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Bharat Rakshak · Manga</title>
+<meta name="description" content="Bharat Rakshak: hero Aarav, Varanasi se shuru hoti Indian manga. Mythology aur action. Chapters yahin padhein.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e2432f'/%3E%3Ctext x='16' y='22' font-size='13' font-family='Arial' font-weight='700' text-anchor='middle' fill='%230c0c0e'%3EBR%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Hind:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="./"><span class="seal" aria-hidden="true">BR</span>Bharat Rakshak</a>
+    <a class="topbar-link" href="#chapters">Chapters</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="speed" aria-hidden="true"></div>
+    <div class="wrap hero-in">
+      <p class="eyebrow">Indian manga · Varanasi</p>
+      <h1 class="title">Bharat<br>Rakshak</h1>
+      <p class="title-hi" lang="hi">भारत रक्षक</p>
+      <p class="lede">Hero Aarav. Kahani Varanasi se. Mythology aur action, ek hi safar mein.</p>
+      <a class="btn" id="hero-cta" href="#chapters">Chapters dekhein</a>
+    </div>
+  </section>
+
+  <section class="section" id="chapters">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Chapters</h2>
+      </div>
+
+      <div id="empty" class="empty">
+        <p class="empty-title">Chapter 1 jald aa raha hai</p>
+        <p>Pages taiyar hote hi yahin list mein dikhenge.</p>
+      </div>
+
+      <ol class="chapters" id="chapter-list" hidden></ol>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    Bharat Rakshak · naye chapters jald. <a href="preview/">Preview</a>
+  </div>
+</footer>
+
+<script>
+(async function () {
+  var list = document.getElementById('chapter-list');
+  var empty = document.getElementById('empty');
+  var cta = document.getElementById('hero-cta');
+  var data = { chapters: [] };
+  try {
+    var r = await fetch('chapters.json', { cache: 'no-cache' });
+    if (r.ok) data = await r.json();
+  } catch (e) { /* no manifest: keep the empty state */ }
+
+  var chapters = (data.chapters || [])
+    .filter(function (c) { return c.pages && c.pages.length; })
+    .sort(function (a, b) { return a.number - b.number; });
+
+  if (!chapters.length) return;
+
+  empty.hidden = true;
+  list.hidden = false;
+  chapters.forEach(function (c) {
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.className = 'ch';
+    a.href = 'chapter.html?ch=' + c.number;
+
+    var num = document.createElement('span');
+    num.className = 'ch-num';
+    num.textContent = String(c.number).padStart(2, '0');
+
+    var body = document.createElement('span');
+    var title = document.createElement('span');
+    title.className = 'ch-title';
+    title.textContent = c.title || ('Chapter ' + c.number);
+    var meta = document.createElement('span');
+    meta.className = 'ch-meta';
+    meta.textContent = c.pages.length + ' pages' + (c.date ? ' · ' + c.date : '');
+    body.appendChild(title);
+    body.appendChild(meta);
+
+    var go = document.createElement('span');
+    go.className = 'ch-go';
+    go.textContent = 'Padhein →';
+
+    a.appendChild(num);
+    a.appendChild(body);
+    a.appendChild(go);
+    li.appendChild(a);
+    list.appendChild(li);
+  });
+
+  cta.textContent = 'Chapter ' + chapters[0].number + ' padhein';
+  cta.href = 'chapter.html?ch=' + chapters[0].number;
+})();
+</script>
+</body>
+</html>
