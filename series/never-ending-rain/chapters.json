@@ -33,6 +33,37 @@
         "ch01/026.jpg",
         "ch01/027.jpg"
       ]
+    },
+    {
+      "number": 2,
+      "title": "Chapter 2",
+      "date": "2026-12-02",
+      "pages": [
+        "ch02/001.jpg",
+        "ch02/002.jpg",
+        "ch02/003.jpg",
+        "ch02/004.jpg",
+        "ch02/005.jpg",
+        "ch02/006.jpg",
+        "ch02/007.jpg",
+        "ch02/008.jpg",
+        "ch02/009.jpg",
+        "ch02/010.jpg",
+        "ch02/011.jpg",
+        "ch02/012.jpg",
+        "ch02/013.jpg",
+        "ch02/014.jpg",
+        "ch02/015.jpg",
+        "ch02/016.jpg",
+        "ch02/017.jpg",
+        "ch02/018.jpg",
+        "ch02/019.jpg",
+        "ch02/020.jpg",
+        "ch02/021.jpg",
+        "ch02/022.jpg",
+        "ch02/023.jpg",
+        "ch02/024.jpg"
+      ]
     }
   ]
 }
