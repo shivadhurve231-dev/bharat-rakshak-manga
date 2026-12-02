@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Series · Manga Library</title>
+<meta name="description" content="Series details, synopsis and chapter list.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e2432f'/%3E%3Ctext x='16' y='22' font-size='13' font-family='Arial' font-weight='700' text-anchor='middle' fill='%230c0c0e'%3EML%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Hind:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="./"><span class="seal" aria-hidden="true">ML</span>Manga Library</a>
+    <a class="topbar-link" href="./">← Library</a>
+  </div>
+</header>
+
+<main>
+  <section class="series-head" aria-label="Series">
+    <div class="wrap" id="series-head">
+      <p class="eyebrow">Loading</p>
+    </div>
+  </section>
+
+  <section class="section" id="chapters">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Chapters</h2>
+        <p class="count" id="ch-count"></p>
+      </div>
+
+      <div class="empty" id="ch-empty" hidden>
+        <p class="empty-title">Coming soon</p>
+        <p>Chapters for this series will show up here.</p>
+      </div>
+
+      <ol class="chapters" id="chapter-list" hidden></ol>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    Manga Library · <a href="./">All series</a>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+<script>
+(function () {
+  var L = window.MangaLib;
+  var slug = L.param('s');
+  var head = document.getElementById('series-head');
+  var list = document.getElementById('chapter-list');
+  var empty = document.getElementById('ch-empty');
+  var count = document.getElementById('ch-count');
+
+  function missing() {
+    document.title = 'Series not found · Manga Library';
+    head.textContent = '';
+    head.appendChild(L.el('p', 'eyebrow', 'Manga Library'));
+    head.appendChild(L.el('h1', 'title', 'Series not found'));
+    var back = L.el('a', 'btn', 'Back to all series');
+    back.href = './';
+    back.style.marginTop = '22px';
+    head.appendChild(back);
+    document.getElementById('chapters').hidden = true;
+  }
+
+  function renderHead(s, chs) {
+    document.title = s.title + ' · Manga Library';
+    head.textContent = '';
+
+    var grid = L.el('div', 'series-grid');
+    grid.appendChild(L.cover(s));
+
+    var info = L.el('div', 'series-info');
+    info.appendChild(L.el('p', 'eyebrow', 'Series'));
+    info.appendChild(L.el('h1', 'series-title', s.title));
+    if (s.title_hi) {
+      var hi = L.el('p', 'title-hi', s.title_hi);
+      hi.lang = 'hi';
+      info.appendChild(hi);
+    }
+
+    var meta = L.el('div', 'meta-row');
+    meta.appendChild(L.statusBadge(s));
+    meta.appendChild(L.el('span', 'stat', L.countText(chs.length)));
+    info.appendChild(meta);
+    info.appendChild(L.tags(s.genres));
+
+    if (s.synopsis) info.appendChild(L.el('p', 'lede', s.synopsis));
+    if (s.synopsis_hi) {
+      var shi = L.el('p', 'lede synopsis-hi', s.synopsis_hi);
+      shi.lang = 'hi';
+      info.appendChild(shi);
+    }
+
+    var actions = L.el('div', 'actions');
+    if (chs.length) {
+      var start = L.el('a', 'btn', 'Start reading');
+      start.href = L.readUrl(s.slug, chs[0].number);
+      actions.appendChild(start);
+    } else {
+      actions.appendChild(L.comingSoon());
+    }
+    info.appendChild(actions);
+
+    grid.appendChild(info);
+    head.appendChild(grid);
+  }
+
+  function renderChapters(s, chs) {
+    if (!chs.length) {
+      count.textContent = '';
+      empty.hidden = false;
+      list.hidden = true;
+      return;
+    }
+    count.textContent = L.countText(chs.length);
+    chs.forEach(function (c) {
+      var li = L.el('li');
+      var a = L.el('a', 'ch');
+      a.href = L.readUrl(s.slug, c.number);
+      a.appendChild(L.el('span', 'ch-num', L.pad(c.number)));
+
+      var body = L.el('span');
+      body.appendChild(L.el('span', 'ch-title', L.chapterName(c)));
+      var meta = c.pages.length + (c.pages.length === 1 ? ' page' : ' pages') + (c.date ? ' · ' + c.date : '');
+      body.appendChild(L.el('span', 'ch-meta', meta));
+      a.appendChild(body);
+
+      a.appendChild(L.el('span', 'ch-go', 'Read →'));
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+    list.hidden = false;
+    empty.hidden = true;
+  }
+
+  L.loadLibrary().then(function (all) {
+    var s = slug ? L.findBySlug(all, slug) : null;
+    if (!s) return missing();
+    return L.loadChapters(s.slug).then(function (chs) {
+      renderHead(s, chs);
+      renderChapters(s, chs);
+    });
+  }).catch(missing);
+})();
+</script>
+</body>
+</html>
