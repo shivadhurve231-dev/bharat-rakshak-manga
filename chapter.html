@@ -15,22 +15,30 @@
 
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="./"><span class="seal" aria-hidden="true">ML</span>Manga Library</a>
-    <a class="topbar-link" href="./">Library</a>
+    <a class="brand" href="index.html"><span class="seal" aria-hidden="true">ML</span>Manga Library</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="index.html#library">All Manga</a>
+      <a href="index.html#genres">Genres</a>
+      <a href="index.html#latest">Latest</a>
+    </nav>
   </div>
 </header>
 
 <main class="reader">
+  <nav class="crumbs wrap" id="crumbs" aria-label="Breadcrumb" hidden></nav>
+
   <div class="wrap reader-head" id="head">
     <p class="kicker" id="kicker">Chapter</p>
     <h1 class="reader-title" id="title">Loading</h1>
+    <div class="reader-links" id="links-top"></div>
   </div>
 
   <div id="empty" class="wrap" hidden>
     <div class="empty">
       <p class="empty-title" id="empty-title">Coming soon</p>
       <p id="empty-note">This chapter will show up here.</p>
-      <p style="margin-top:20px"><a class="btn btn-ghost" id="empty-back" href="./">Back to all series</a></p>
+      <div class="reader-links" id="links-missing"></div>
     </div>
   </div>
 
@@ -39,10 +47,23 @@
   <div class="wrap end" id="end" hidden>
     <p class="end-note" id="end-note"></p>
     <div class="pager pager-inline" id="pager-end"></div>
+    <div class="reader-links" id="links-end"></div>
   </div>
 </main>
 
 <nav class="pager" id="pager" aria-label="Chapter navigation" hidden></nav>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <span>Manga Library</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="index.html#library">All Manga</a>
+      <a href="index.html#genres">Genres</a>
+      <a href="index.html#latest">Latest</a>
+    </nav>
+  </div>
+</footer>
 
 <script src="site.js"></script>
 <script>
@@ -58,6 +79,30 @@
   var empty = document.getElementById('empty');
   var end = document.getElementById('end');
   var pager = document.getElementById('pager');
+  var crumbNav = document.getElementById('crumbs');
+
+  function trail(s, current) {
+    var items = [
+      { label: 'Home', href: L.homeUrl() },
+      { label: 'All Manga', href: L.allUrl() }
+    ];
+    if (s) items.push({ label: s.title, href: L.seriesUrl(s.slug) });
+    if (current) items.push({ label: current });
+    return items;
+  }
+
+  // "Back to series" (when there is a series) and "All Manga", in a container.
+  function links(container, s) {
+    container.textContent = '';
+    if (s) {
+      var back = L.el('a', 'btn btn-ghost', '← Back to series');
+      back.href = L.seriesUrl(s.slug);
+      container.appendChild(back);
+    }
+    var all = L.el('a', 'btn btn-ghost', 'All Manga');
+    all.href = L.allUrl();
+    container.appendChild(all);
+  }
 
   function navItem(target, label, isNext) {
     var node;
@@ -74,7 +119,7 @@
   function fillPager(container, prevHref, nextHref, seriesHref, nextLabel) {
     container.textContent = '';
     container.appendChild(navItem(prevHref, '← Prev', false));
-    var mid = L.el('a', '', 'Series');
+    var mid = L.el('a', '', 'Back to series');
     mid.href = seriesHref;
     container.appendChild(mid);
     container.appendChild(navItem(nextHref, nextLabel || 'Next →', true));
@@ -83,16 +128,20 @@
   function showMissing(s) {
     head.hidden = true;
     pagesEl.hidden = true;
-    document.getElementById('empty-title').textContent = Number.isNaN(num)
-      ? 'Coming soon'
-      : 'Chapter ' + L.pad(num) + ' coming soon';
-    document.getElementById('empty-note').textContent = 'This chapter will show up here.';
-    if (s) {
-      document.getElementById('empty-back').href = L.seriesUrl(s.slug);
-      document.getElementById('empty-back').textContent = 'Back to ' + s.title;
-    }
+    end.hidden = true;
+    pager.hidden = true;
+
+    var title2 = !s
+      ? 'Chapter not found'
+      : (Number.isNaN(num) ? 'Coming soon' : 'Chapter ' + L.pad(num) + ' coming soon');
+    document.getElementById('empty-title').textContent = title2;
+    document.getElementById('empty-note').textContent = s
+      ? 'This chapter will show up here.'
+      : 'Pick a series from All Manga.';
+    links(document.getElementById('links-missing'), s);
+    L.crumbs(crumbNav, trail(s, title2));
     empty.hidden = false;
-    document.title = 'Chapter · Manga Library';
+    document.title = title2 + ' · Manga Library';
   }
 
   function render(s, chs) {
@@ -112,12 +161,10 @@
     var seriesHref = L.seriesUrl(s.slug);
 
     document.title = L.chapterName(cur) + ' · ' + s.title + ' · Manga Library';
-    kicker.textContent = '';
-    var back = L.el('a', '', s.title);
-    back.href = seriesHref;
-    kicker.appendChild(back);
-    kicker.appendChild(document.createTextNode(' · Chapter ' + L.pad(cur.number)));
+    L.crumbs(crumbNav, trail(s, 'Chapter ' + L.pad(cur.number)));
+    kicker.textContent = s.title + ' · Chapter ' + L.pad(cur.number);
     title.textContent = L.chapterName(cur);
+    links(document.getElementById('links-top'), s);
 
     cur.pages.forEach(function (src, i) {
       var img = L.el('img');
@@ -139,11 +186,14 @@
     else note = 'End of chapter. The next chapter is coming soon.';
     document.getElementById('end-note').textContent = note;
     fillPager(document.getElementById('pager-end'), prevHref, nextHref, seriesHref, 'Next →');
+    links(document.getElementById('links-end'), s);
     end.hidden = false;
   }
 
+  // No series in the address: show the library choice, never guess a series.
   L.loadLibrary().then(function (all) {
-    var s = slug ? L.findBySlug(all, slug) : all[0];
+    if (!slug) return showMissing(null);
+    var s = L.findBySlug(all, slug);
     if (!s) return showMissing(null);
     return L.loadChapters(s.slug).then(function (chs) { render(s, chs); });
   }).catch(function () { showMissing(null); });
