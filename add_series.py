@@ -62,7 +62,7 @@ def main():
     ap.add_argument('--cover', help='cover image file: jpg, png or webp')
     ap.add_argument('--slug', help='folder name used in the web address; default is made from the title')
     ap.add_argument('--featured', action='store_true',
-                    help='show this series in the big panel on the home page')
+                    help='mark this series with a Featured badge on the home page')
     ap.add_argument('--update', action='store_true', help='change a series that already exists')
     ap.add_argument('--date', default=datetime.date.today().isoformat(), help='date added (new series)')
     args = ap.parse_args()
