@@ -1,4 +1,4 @@
-# Manga Library site
+# IndiaManga site
 
 A small static site (GitHub Pages). No server, no database. All text on the site is English.
 Hindi appears only where it belongs: a series' own Hindi title and synopsis.
