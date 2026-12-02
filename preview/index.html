@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex">
-<title>Preview · Bharat Rakshak</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e2432f'/%3E%3Ctext x='16' y='22' font-size='13' font-family='Arial' font-weight='700' text-anchor='middle' fill='%230c0c0e'%3EBR%3C/text%3E%3C/svg%3E">
+<title>Preview · Manga Library</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e2432f'/%3E%3Ctext x='16' y='22' font-size='13' font-family='Arial' font-weight='700' text-anchor='middle' fill='%230c0c0e'%3EML%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Hind:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;700;900&display=swap" rel="stylesheet">
@@ -16,8 +16,8 @@
 
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="../"><span class="seal" aria-hidden="true">BR</span>Bharat Rakshak</a>
-    <a class="topbar-link" href="../">← Site par wapas</a>
+    <a class="brand" href="../"><span class="seal" aria-hidden="true">ML</span>Manga Library</a>
+    <a class="topbar-link" href="../">← Library</a>
   </div>
 </header>
 
@@ -26,12 +26,12 @@
     <p class="kicker">Owner helper</p>
     <h1 class="reader-title">Preview</h1>
     <p class="note">
-      Apne phone se pages chuniye. Ye sirf is browser mein dikhta hai.
-      Kuch upload nahi hota aur kahin save nahi hota. Page band karte hi sab chala jaata hai.
+      Pick pages from your phone to see how a chapter will look. This only shows in this browser.
+      Nothing is uploaded or saved. When you close the page, everything is gone.
     </p>
 
     <div>
-      <label class="btn" for="files">Pages chuniye</label>
+      <label class="btn" for="files">Choose pages</label>
       <input class="visually-hidden" id="files" type="file" accept="image/*" multiple>
     </div>
 
@@ -41,13 +41,13 @@
         <input id="num" type="number" min="1" value="1">
       </div>
       <div class="field">
-        <label for="ctitle">Chapter ka naam</label>
-        <input id="ctitle" type="text" value="Aarambh">
+        <label for="ctitle">Chapter title (example)</label>
+        <input id="ctitle" type="text" value="Example title">
       </div>
     </div>
 
-    <p class="status" id="status" aria-live="polite">Abhi koi page nahi chuna gaya.</p>
-    <p class="note">Pages file ke naam ke hisaab se lagte hain (001, 002, 003...). Naam aise rakhein taaki order sahi rahe.</p>
+    <p class="status" id="status" aria-live="polite">No pages chosen yet.</p>
+    <p class="note">Pages are sorted by file name (001, 002, 003...). Name them so the order is right.</p>
   </div>
 
   <div id="preview-head" class="wrap reader-head"></div>
@@ -78,15 +78,14 @@
       .sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
 
     if (!files.length) {
-      status.textContent = 'Abhi koi page nahi chuna gaya.';
+      status.textContent = 'No pages chosen yet.';
       return;
     }
 
     var n = numEl.value || '1';
     var t = titleEl.value || ('Chapter ' + n);
-    status.textContent = 'Preview: Chapter ' + n + ' · ' + files.length + ' pages (sirf yahan dikh raha hai)';
+    status.textContent = 'Preview: Chapter ' + n + ' · ' + files.length + ' pages (shown only here)';
 
-    headEl.innerHTML = '';
     var kick = document.createElement('p');
     kick.className = 'kicker';
     kick.textContent = 'Chapter ' + String(n).padStart(2, '0') + ' · preview';
