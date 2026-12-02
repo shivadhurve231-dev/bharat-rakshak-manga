@@ -5,9 +5,14 @@ Hindi appears only where it belongs: a series' own Hindi title and synopsis.
 
 ## Pages
 
-- `index.html`: the library. Featured series at the top, then a grid of all series (cover, title, genres, chapter count, Read or Coming soon).
-- `series.html?s=SLUG`: one series: cover, synopsis, status, chapter list.
-- `chapter.html?s=SLUG&ch=NUMBER`: vertical reader with previous, series and next buttons.
+- `index.html`: the home page (the library). It is the root address of the site. Top menu on every page: site name (goes home), Home, All Manga, Genres, Latest. The home page has:
+  - Latest Updates: up to 6 series, newest chapter first, each line opens that chapter.
+  - Genres: chips that filter All Manga and Coming Soon. Latest Updates always shows everything.
+  - All Manga: a grid of every series that has readable chapters (cover, title, genres, chapter count, Read).
+  - Coming Soon: series with no chapters yet (shown as Coming soon). This section hides when there are none.
+  All of it is built from `series.json` and the chapter lists. Nothing is typed into the page.
+- `series.html?s=SLUG`: one series: breadcrumb (Home > All Manga > series), cover, synopsis, status, chapter list, Start reading and All Manga buttons.
+- `chapter.html?s=SLUG&ch=NUMBER`: vertical reader. Breadcrumb at the top, "Back to series" and "All Manga" links at the top and at the end, and a fixed bar at the bottom with Prev, Back to series and Next. Without a valid series in the address it shows a "Pick a series from All Manga" note instead of guessing a series.
 - `preview/`: owner helper. Pick pages on your phone and see them as a chapter. Nothing is uploaded or saved.
 
 ## Files
@@ -32,7 +37,7 @@ python3 -I add_series.py "My New Manga" --hi "हिंदी नाम" --synop
 - The folder name (slug) comes from the English title: "My New Manga" becomes `my-new-manga`. Use `--slug my-manga` to pick another one.
 - `--synopsis-hi "..."` adds a Hindi synopsis (optional).
 - `--status Ongoing` (default), `Completed` or `Hiatus`.
-- `--featured` shows this series in the big panel on the home page.
+- `--featured` adds a Featured badge to this series' card on the home page.
 
 To change a series later, give the slug and only the options to change:
 
