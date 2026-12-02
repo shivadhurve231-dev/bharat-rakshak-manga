@@ -1,5 +1,6 @@
-/* Manga Library: shared helpers for index.html, series.html and chapter.html.
-   Plain JavaScript, no libraries. Text is always set with textContent. */
+/* Manga Library: shared helpers for index.html, series.html, chapter.html and preview/.
+   Plain JavaScript, no libraries. Text is always set with textContent.
+   Everything on the pages comes from series.json and series/SLUG/chapters.json. */
 (function () {
   'use strict';
 
@@ -50,6 +51,33 @@
     });
   }
 
+  // The newest readable chapter: latest date, then highest number. Null when there are none.
+  function newestChapter(s) {
+    var best = null;
+    (s.chapterList || []).forEach(function (c) {
+      if (!best) { best = c; return; }
+      var d = c.date || '';
+      var bd = best.date || '';
+      if (d > bd || (d === bd && c.number > best.number)) best = c;
+    });
+    return best;
+  }
+
+  // Series that have at least one chapter, newest chapter first.
+  function byLatest(list) {
+    return list
+      .filter(function (s) { return s.chapterList && s.chapterList.length; })
+      .sort(function (a, b) {
+        var A = newestChapter(a);
+        var B = newestChapter(b);
+        var da = B.date || '';
+        var db = A.date || '';
+        if (da !== db) return da < db ? -1 : 1;
+        if (A.number !== B.number) return B.number - A.number;
+        return a.title.localeCompare(b.title);
+      });
+  }
+
   function param(name) {
     return new URLSearchParams(window.location.search).get(name);
   }
@@ -61,6 +89,12 @@
     return null;
   }
 
+  // Page addresses. The home page is the library: index.html.
+  var HOME = 'index.html';
+  function homeUrl() { return HOME; }
+  function allUrl() { return HOME + '#library'; }
+  function genresUrl() { return HOME + '#genres'; }
+  function latestUrl() { return HOME + '#latest'; }
   function seriesUrl(slug) { return 'series.html?s=' + encodeURIComponent(slug); }
   function readUrl(slug, number) {
     return 'chapter.html?s=' + encodeURIComponent(slug) + '&ch=' + number;
@@ -122,14 +156,43 @@
     return b;
   }
 
+  // Breadcrumb trail inside a <nav>. items: [{label, href}]; the last item is the
+  // current page and is never a link. An empty nav stays hidden.
+  function crumbs(nav, items) {
+    nav.textContent = '';
+    var ol = el('ol', 'crumbs-list');
+    items.forEach(function (it, i) {
+      var li = el('li');
+      var last = i === items.length - 1;
+      var node;
+      if (!last && it.href) {
+        node = el('a', '', it.label);
+        node.href = it.href;
+      } else {
+        node = el('span', '', it.label);
+        node.setAttribute('aria-current', 'page');
+      }
+      li.appendChild(node);
+      ol.appendChild(li);
+    });
+    nav.appendChild(ol);
+    nav.hidden = !items.length;
+  }
+
   window.MangaLib = {
     el: el,
     loadLibrary: loadLibrary,
     loadLibraryWithChapters: loadLibraryWithChapters,
     loadChapters: loadChapters,
     readable: readable,
+    newestChapter: newestChapter,
+    byLatest: byLatest,
     param: param,
     findBySlug: findBySlug,
+    homeUrl: homeUrl,
+    allUrl: allUrl,
+    genresUrl: genresUrl,
+    latestUrl: latestUrl,
     seriesUrl: seriesUrl,
     readUrl: readUrl,
     assetUrl: assetUrl,
@@ -139,6 +202,7 @@
     cover: cover,
     tags: tags,
     statusBadge: statusBadge,
-    comingSoon: comingSoon
+    comingSoon: comingSoon,
+    crumbs: crumbs
   };
 })();
