@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Chapter · Bharat Rakshak</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e2432f'/%3E%3Ctext x='16' y='22' font-size='13' font-family='Arial' font-weight='700' text-anchor='middle' fill='%230c0c0e'%3EBR%3C/text%3E%3C/svg%3E">
+<title>Chapter · Manga Library</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e2432f'/%3E%3Ctext x='16' y='22' font-size='13' font-family='Arial' font-weight='700' text-anchor='middle' fill='%230c0c0e'%3EML%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Hind:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;700;900&display=swap" rel="stylesheet">
@@ -15,22 +15,22 @@
 
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="./"><span class="seal" aria-hidden="true">BR</span>Bharat Rakshak</a>
-    <a class="topbar-link" href="./">Chapters</a>
+    <a class="brand" href="./"><span class="seal" aria-hidden="true">ML</span>Manga Library</a>
+    <a class="topbar-link" href="./">Library</a>
   </div>
 </header>
 
 <main class="reader">
   <div class="wrap reader-head" id="head">
     <p class="kicker" id="kicker">Chapter</p>
-    <h1 class="reader-title" id="title">Loading…</h1>
+    <h1 class="reader-title" id="title">Loading</h1>
   </div>
 
   <div id="empty" class="wrap" hidden>
     <div class="empty">
-      <p class="empty-title" id="empty-title">Chapter jald aa raha hai</p>
-      <p>Pages taiyar hote hi yahan dikhenge.</p>
-      <p style="margin-top:20px"><a class="btn btn-ghost" href="./">Chapters par wapas</a></p>
+      <p class="empty-title" id="empty-title">Coming soon</p>
+      <p id="empty-note">This chapter will show up here.</p>
+      <p style="margin-top:20px"><a class="btn btn-ghost" id="empty-back" href="./">Back to all series</a></p>
     </div>
   </div>
 
@@ -38,96 +38,115 @@
 
   <div class="wrap end" id="end" hidden>
     <p class="end-note" id="end-note"></p>
-    <div class="pager" id="pager-end" style="position:static;border:0;background:none;padding:0"></div>
+    <div class="pager pager-inline" id="pager-end"></div>
   </div>
 </main>
 
 <nav class="pager" id="pager" aria-label="Chapter navigation" hidden></nav>
 
+<script src="site.js"></script>
 <script>
-(async function () {
-  var params = new URLSearchParams(location.search);
-  var num = parseInt(params.get('ch'), 10) || 1;
-
-  var data = { chapters: [] };
-  try {
-    var r = await fetch('chapters.json', { cache: 'no-cache' });
-    if (r.ok) data = await r.json();
-  } catch (e) { /* treat as no chapters */ }
-
-  var chapters = (data.chapters || [])
-    .filter(function (c) { return c.pages && c.pages.length; })
-    .sort(function (a, b) { return a.number - b.number; });
-
-  var idx = -1;
-  for (var i = 0; i < chapters.length; i++) {
-    if (chapters[i].number === num) { idx = i; break; }
-  }
+(function () {
+  var L = window.MangaLib;
+  var slug = L.param('s');
+  var num = parseInt(L.param('ch'), 10);
 
   var kicker = document.getElementById('kicker');
   var title = document.getElementById('title');
+  var head = document.getElementById('head');
   var pagesEl = document.getElementById('pages');
   var empty = document.getElementById('empty');
-  var head = document.getElementById('head');
+  var end = document.getElementById('end');
+  var pager = document.getElementById('pager');
 
-  if (idx === -1) {
-    document.title = 'Chapter ' + num + ' · Bharat Rakshak';
+  function navItem(target, label, isNext) {
+    var node;
+    if (target) {
+      node = L.el('a', isNext ? 'pager-next' : '', label);
+      node.href = target;
+    } else {
+      node = L.el('span', 'off' + (isNext ? ' pager-next off-next' : ''), label);
+      node.setAttribute('aria-disabled', 'true');
+    }
+    return node;
+  }
+
+  function fillPager(container, prevHref, nextHref, seriesHref, nextLabel) {
+    container.textContent = '';
+    container.appendChild(navItem(prevHref, '← Prev', false));
+    var mid = L.el('a', '', 'Series');
+    mid.href = seriesHref;
+    container.appendChild(mid);
+    container.appendChild(navItem(nextHref, nextLabel || 'Next →', true));
+  }
+
+  function showMissing(s) {
     head.hidden = true;
     pagesEl.hidden = true;
-    document.getElementById('empty-title').textContent = 'Chapter ' + num + ' jald aa raha hai';
-    empty.hidden = false;
-    return;
-  }
-
-  var cur = chapters[idx];
-  var prev = chapters[idx - 1];
-  var next = chapters[idx + 1];
-
-  document.title = (cur.title || ('Chapter ' + cur.number)) + ' · Bharat Rakshak';
-  kicker.textContent = 'Chapter ' + String(cur.number).padStart(2, '0');
-  title.textContent = cur.title || ('Chapter ' + cur.number);
-
-  cur.pages.forEach(function (src, i) {
-    var img = document.createElement('img');
-    img.src = src;
-    img.alt = 'Chapter ' + cur.number + ', page ' + (i + 1);
-    img.loading = i < 2 ? 'eager' : 'lazy';
-    img.decoding = 'async';
-    pagesEl.appendChild(img);
-  });
-
-  function pagerLink(ch, label, cls) {
-    var el;
-    if (ch) {
-      el = document.createElement('a');
-      el.href = 'chapter.html?ch=' + ch.number;
-      el.textContent = label;
-    } else {
-      el = document.createElement('span');
-      el.className = 'off';
-      el.textContent = cls === 'next' ? 'Agla chapter jald aa raha hai' : 'Pehla chapter nahi';
+    document.getElementById('empty-title').textContent = Number.isNaN(num)
+      ? 'Coming soon'
+      : 'Chapter ' + L.pad(num) + ' coming soon';
+    document.getElementById('empty-note').textContent = 'This chapter will show up here.';
+    if (s) {
+      document.getElementById('empty-back').href = L.seriesUrl(s.slug);
+      document.getElementById('empty-back').textContent = 'Back to ' + s.title;
     }
-    if (cls === 'next' && ch) el.className = 'pager-next';
-    if (cls === 'next' && !ch) el.className = 'off pager-next';
-    return el;
+    empty.hidden = false;
+    document.title = 'Chapter · Manga Library';
   }
 
-  function fillPager(container) {
-    container.innerHTML = '';
-    container.appendChild(pagerLink(prev, '← Pehla', 'prev'));
-    container.appendChild(pagerLink(next, 'Agla →', 'next'));
+  function render(s, chs) {
+    if (Number.isNaN(num) && chs.length) num = chs[0].number;
+    var idx = -1;
+    for (var i = 0; i < chs.length; i++) {
+      if (chs[i].number === num) { idx = i; break; }
+    }
+    if (idx === -1) {
+      showMissing(s);
+      return;
+    }
+
+    var cur = chs[idx];
+    var prev = chs[idx - 1];
+    var next = chs[idx + 1];
+    var seriesHref = L.seriesUrl(s.slug);
+
+    document.title = L.chapterName(cur) + ' · ' + s.title + ' · Manga Library';
+    kicker.textContent = '';
+    var back = L.el('a', '', s.title);
+    back.href = seriesHref;
+    kicker.appendChild(back);
+    kicker.appendChild(document.createTextNode(' · Chapter ' + L.pad(cur.number)));
+    title.textContent = L.chapterName(cur);
+
+    cur.pages.forEach(function (src, i) {
+      var img = L.el('img');
+      img.src = L.assetUrl(s.slug, src);
+      img.alt = s.title + ', chapter ' + cur.number + ', page ' + (i + 1);
+      img.loading = i < 2 ? 'eager' : 'lazy';
+      img.decoding = 'async';
+      pagesEl.appendChild(img);
+    });
+
+    var prevHref = prev ? L.readUrl(s.slug, prev.number) : null;
+    var nextHref = next ? L.readUrl(s.slug, next.number) : null;
+    fillPager(pager, prevHref, nextHref, seriesHref, 'Next →');
+    pager.hidden = false;
+
+    var note;
+    if (next) note = 'End of chapter. Keep reading with the next one.';
+    else if (s.status === 'Completed') note = 'End of the series.';
+    else note = 'End of chapter. The next chapter is coming soon.';
+    document.getElementById('end-note').textContent = note;
+    fillPager(document.getElementById('pager-end'), prevHref, nextHref, seriesHref, 'Next →');
+    end.hidden = false;
   }
 
-  var pager = document.getElementById('pager');
-  fillPager(pager);
-  pager.hidden = false;
-
-  var end = document.getElementById('end');
-  document.getElementById('end-note').textContent = next
-    ? 'Chapter khatam. Agle chapter par jaayein.'
-    : 'Chapter khatam. Agla chapter jald aa raha hai.';
-  fillPager(document.getElementById('pager-end'));
-  end.hidden = false;
+  L.loadLibrary().then(function (all) {
+    var s = slug ? L.findBySlug(all, slug) : all[0];
+    if (!s) return showMissing(null);
+    return L.loadChapters(s.slug).then(function (chs) { render(s, chs); });
+  }).catch(function () { showMissing(null); });
 })();
 </script>
 </body>
