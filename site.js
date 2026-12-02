@@ -1,4 +1,4 @@
-/* Manga Library: shared helpers for index.html, series.html, chapter.html and preview/.
+/* IndiaManga: shared helpers for index.html, series.html, chapter.html and preview/.
    Plain JavaScript, no libraries. Text is always set with textContent.
    Everything on the pages comes from series.json and series/SLUG/chapters.json. */
 (function () {
