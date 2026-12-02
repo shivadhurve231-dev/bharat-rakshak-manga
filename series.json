@@ -27,6 +27,18 @@
       "added": "2026-12-02",
       "synopsis": "Three hundred years ago the sky vanished, and humanity hid behind seven great walls while something stirred in the Abyss below. A young man named Kairo gets a strange glowing watch, just as the seventh wall begins to break.",
       "chapters": 1
+    },
+    {
+      "slug": "never-ending-rain",
+      "title": "Never-Ending Rain",
+      "genres": [
+        "Mystery",
+        "Dark Fantasy"
+      ],
+      "status": "Ongoing",
+      "cover": "cover.jpg",
+      "added": "2026-12-02",
+      "chapters": 1
     }
   ]
 }
