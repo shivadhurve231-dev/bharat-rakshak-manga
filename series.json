@@ -5,12 +5,28 @@
       "title": "Bharat Rakshak",
       "title_hi": "भारत रक्षक",
       "synopsis": "Aarav is the hero of this Indian manga, and its story begins in Varanasi. Mythology and action come together in one journey.",
-      "genres": ["Action", "Mythology"],
+      "genres": [
+        "Action",
+        "Mythology"
+      ],
       "status": "Ongoing",
       "cover": null,
       "chapters": 0,
       "featured": true,
       "added": "2026-12-02"
+    },
+    {
+      "slug": "abyss",
+      "title": "Abyss",
+      "genres": [
+        "Dark Fantasy",
+        "Action"
+      ],
+      "status": "Ongoing",
+      "cover": "cover.jpg",
+      "added": "2026-12-02",
+      "synopsis": "Three hundred years ago the sky vanished, and humanity hid behind seven great walls while something stirred in the Abyss below. A young man named Kairo gets a strange glowing watch, just as the seventh wall begins to break.",
+      "chapters": 1
     }
   ]
 }
