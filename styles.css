@@ -1,4 +1,4 @@
-/* Manga Library. Black ink ground, off-white paper for text, one seal-red accent for the
+/* IndiaManga. Black ink ground, off-white paper for text, one seal-red accent for the
    main action, speed lines only in the intro band. Mobile first; wider layouts from 640px and 900px. */
 :root {
   --ink: #0c0c0e;
@@ -8,6 +8,7 @@
   --muted: #a29d93;
   --line: #2c2c31;
   --seal: #e2432f;
+  --saffron: #f2a523;
   --font-display: "Anton", "Noto Sans Devanagari", Impact, sans-serif;
   --font-text: "Hind", "Noto Sans Devanagari", system-ui, sans-serif;
 }
@@ -48,6 +49,7 @@ h1, h2, h3, p { margin: 0; }
   font-family: var(--font-display); font-size: 1.25rem; letter-spacing: .04em;
   text-decoration: none; text-transform: uppercase;
 }
+.brand-india { color: var(--saffron); }
 .seal {
   width: 30px; height: 30px; flex: none;
   display: grid; place-items: center;
