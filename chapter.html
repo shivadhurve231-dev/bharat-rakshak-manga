@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Chapter · Manga Library</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e2432f'/%3E%3Ctext x='16' y='22' font-size='13' font-family='Arial' font-weight='700' text-anchor='middle' fill='%230c0c0e'%3EML%3C/text%3E%3C/svg%3E">
+<title>Chapter · IndiaManga</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e2432f'/%3E%3Ctext x='16' y='22' font-size='13' font-family='Arial' font-weight='700' text-anchor='middle' fill='%230c0c0e'%3EIM%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Hind:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;700;900&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
 
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="index.html"><span class="seal" aria-hidden="true">ML</span>Manga Library</a>
+    <a class="brand" href="index.html"><span class="seal" aria-hidden="true">IM</span><span class="brand-india">India</span>Manga</a>
     <nav class="site-nav" aria-label="Main">
       <a href="index.html">Home</a>
       <a href="index.html#library">All Manga</a>
@@ -55,7 +55,7 @@
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <span>Manga Library</span>
+    <span><span class="brand-india">India</span>Manga</span>
     <nav class="foot-links" aria-label="Footer">
       <a href="index.html">Home</a>
       <a href="index.html#library">All Manga</a>
@@ -141,7 +141,7 @@
     links(document.getElementById('links-missing'), s);
     L.crumbs(crumbNav, trail(s, title2));
     empty.hidden = false;
-    document.title = title2 + ' · Manga Library';
+    document.title = title2 + ' · IndiaManga';
   }
 
   function render(s, chs) {
@@ -160,7 +160,7 @@
     var next = chs[idx + 1];
     var seriesHref = L.seriesUrl(s.slug);
 
-    document.title = L.chapterName(cur) + ' · ' + s.title + ' · Manga Library';
+    document.title = L.chapterName(cur) + ' · ' + s.title + ' · IndiaManga';
     L.crumbs(crumbNav, trail(s, 'Chapter ' + L.pad(cur.number)));
     kicker.textContent = s.title + ' · Chapter ' + L.pad(cur.number);
     title.textContent = L.chapterName(cur);
