@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Bharat Rakshak · Manga</title>
-<meta name="description" content="Bharat Rakshak: hero Aarav, Varanasi se shuru hoti Indian manga. Mythology aur action. Chapters yahin padhein.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e2432f'/%3E%3Ctext x='16' y='22' font-size='13' font-family='Arial' font-weight='700' text-anchor='middle' fill='%230c0c0e'%3EBR%3C/text%3E%3C/svg%3E">
+<title>Manga Library</title>
+<meta name="description" content="Manga library: featured series, all series, and chapters to read online.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e2432f'/%3E%3Ctext x='16' y='22' font-size='13' font-family='Arial' font-weight='700' text-anchor='middle' fill='%230c0c0e'%3EML%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Hind:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;700;900&display=swap" rel="stylesheet">
@@ -16,97 +16,158 @@
 
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="./"><span class="seal" aria-hidden="true">BR</span>Bharat Rakshak</a>
-    <a class="topbar-link" href="#chapters">Chapters</a>
+    <a class="brand" href="./"><span class="seal" aria-hidden="true">ML</span>Manga Library</a>
+    <a class="topbar-link" href="#library">All series</a>
   </div>
 </header>
 
 <main>
-  <section class="hero">
+  <section class="hero" aria-label="Featured series">
     <div class="speed" aria-hidden="true"></div>
-    <div class="wrap hero-in">
-      <p class="eyebrow">Indian manga · Varanasi</p>
-      <h1 class="title">Bharat<br>Rakshak</h1>
-      <p class="title-hi" lang="hi">भारत रक्षक</p>
-      <p class="lede">Hero Aarav. Kahani Varanasi se. Mythology aur action, ek hi safar mein.</p>
-      <a class="btn" id="hero-cta" href="#chapters">Chapters dekhein</a>
+    <div class="wrap hero-in" id="feature">
+      <p class="eyebrow">Loading</p>
     </div>
   </section>
 
-  <section class="section" id="chapters">
+  <section class="section" id="library">
     <div class="wrap">
       <div class="section-head">
-        <h2>Chapters</h2>
+        <h2>All series</h2>
+        <p class="count" id="lib-count"></p>
       </div>
 
-      <div id="empty" class="empty">
-        <p class="empty-title">Chapter 1 jald aa raha hai</p>
-        <p>Pages taiyar hote hi yahin list mein dikhenge.</p>
-      </div>
+      <div class="cards" id="grid" hidden></div>
 
-      <ol class="chapters" id="chapter-list" hidden></ol>
+      <div class="empty" id="empty" hidden>
+        <p class="empty-title">Coming soon</p>
+        <p>New series will show up here.</p>
+      </div>
     </div>
   </section>
 </main>
 
 <footer class="foot">
   <div class="wrap">
-    Bharat Rakshak · naye chapters jald. <a href="preview/">Preview</a>
+    Manga Library · <a href="preview/">Preview</a>
   </div>
 </footer>
 
+<script src="site.js"></script>
 <script>
-(async function () {
-  var list = document.getElementById('chapter-list');
+(function () {
+  var L = window.MangaLib;
+  var feature = document.getElementById('feature');
+  var grid = document.getElementById('grid');
   var empty = document.getElementById('empty');
-  var cta = document.getElementById('hero-cta');
-  var data = { chapters: [] };
-  try {
-    var r = await fetch('chapters.json', { cache: 'no-cache' });
-    if (r.ok) data = await r.json();
-  } catch (e) { /* no manifest: keep the empty state */ }
+  var count = document.getElementById('lib-count');
 
-  var chapters = (data.chapters || [])
-    .filter(function (c) { return c.pages && c.pages.length; })
-    .sort(function (a, b) { return a.number - b.number; });
+  function renderFeature(s) {
+    feature.textContent = '';
+    var layout = L.el('div', 'feature');
 
-  if (!chapters.length) return;
+    if (s) {
+      var n = s.chapterList.length;
+      var coverLink = L.el('a', 'feature-cover');
+      coverLink.href = L.seriesUrl(s.slug);
+      coverLink.setAttribute('aria-label', s.title + ': series page');
+      coverLink.appendChild(L.cover(s));
+      layout.appendChild(coverLink);
+    }
 
-  empty.hidden = true;
-  list.hidden = false;
-  chapters.forEach(function (c) {
-    var li = document.createElement('li');
-    var a = document.createElement('a');
-    a.className = 'ch';
-    a.href = 'chapter.html?ch=' + c.number;
+    var body = L.el('div', 'feature-body');
+    body.appendChild(L.el('p', 'eyebrow', s ? 'Featured series' : 'Manga Library'));
+    body.appendChild(L.el('h1', 'title', s ? s.title : 'Coming soon'));
 
-    var num = document.createElement('span');
-    num.className = 'ch-num';
-    num.textContent = String(c.number).padStart(2, '0');
+    if (s && s.title_hi) {
+      var hi = L.el('p', 'title-hi', s.title_hi);
+      hi.lang = 'hi';
+      body.appendChild(hi);
+    }
 
-    var body = document.createElement('span');
-    var title = document.createElement('span');
-    title.className = 'ch-title';
-    title.textContent = c.title || ('Chapter ' + c.number);
-    var meta = document.createElement('span');
-    meta.className = 'ch-meta';
-    meta.textContent = c.pages.length + ' pages' + (c.date ? ' · ' + c.date : '');
+    if (s) {
+      var meta = L.el('div', 'meta-row');
+      meta.appendChild(L.statusBadge(s));
+      meta.appendChild(L.el('span', 'stat', L.countText(n)));
+      body.appendChild(meta);
+      body.appendChild(L.tags(s.genres));
+      if (s.synopsis) body.appendChild(L.el('p', 'lede', s.synopsis));
+
+      var actions = L.el('div', 'actions');
+      if (n) {
+        var read = L.el('a', 'btn', 'Read');
+        read.href = L.readUrl(s.slug, s.chapterList[0].number);
+        actions.appendChild(read);
+      } else {
+        actions.appendChild(L.comingSoon());
+      }
+      var details = L.el('a', 'btn btn-ghost', 'Series page');
+      details.href = L.seriesUrl(s.slug);
+      actions.appendChild(details);
+      body.appendChild(actions);
+    } else {
+      body.appendChild(L.el('p', 'lede', 'New manga series will show up here.'));
+    }
+
+    layout.appendChild(body);
+    feature.appendChild(layout);
+  }
+
+  function card(s) {
+    var n = s.chapterList.length;
+    var article = L.el('article', 'card');
+
+    var coverLink = L.el('a', 'card-cover');
+    coverLink.href = L.seriesUrl(s.slug);
+    coverLink.setAttribute('aria-label', s.title + ': series page');
+    coverLink.appendChild(L.cover(s));
+    article.appendChild(coverLink);
+
+    var body = L.el('div', 'card-body');
+    var title = L.el('a', 'card-title', s.title);
+    title.href = L.seriesUrl(s.slug);
     body.appendChild(title);
-    body.appendChild(meta);
 
-    var go = document.createElement('span');
-    go.className = 'ch-go';
-    go.textContent = 'Padhein →';
+    if (s.title_hi) {
+      var hi = L.el('p', 'card-hi', s.title_hi);
+      hi.lang = 'hi';
+      body.appendChild(hi);
+    }
 
-    a.appendChild(num);
-    a.appendChild(body);
-    a.appendChild(go);
-    li.appendChild(a);
-    list.appendChild(li);
-  });
+    body.appendChild(L.tags(s.genres, 2));
+    body.appendChild(L.el('p', 'card-meta', L.countText(n) + ' · ' + (s.status || 'Ongoing')));
 
-  cta.textContent = 'Chapter ' + chapters[0].number + ' padhein';
-  cta.href = 'chapter.html?ch=' + chapters[0].number;
+    if (n) {
+      var read = L.el('a', 'btn btn-small', 'Read');
+      read.href = L.readUrl(s.slug, s.chapterList[0].number);
+      body.appendChild(read);
+    } else {
+      body.appendChild(L.comingSoon('btn-small'));
+    }
+
+    article.appendChild(body);
+    return article;
+  }
+
+  function showEmpty() {
+    feature.textContent = '';
+    renderFeature(null);
+    grid.hidden = true;
+    empty.hidden = false;
+    count.textContent = '';
+  }
+
+  L.loadLibraryWithChapters().then(function (list) {
+    if (!list.length) return showEmpty();
+
+    var featured = null;
+    list.forEach(function (s) { if (s.featured && !featured) featured = s; });
+    renderFeature(featured || list[0]);
+
+    list.forEach(function (s) { grid.appendChild(card(s)); });
+    grid.hidden = false;
+    empty.hidden = true;
+    count.textContent = list.length + ' series';
+  }).catch(showEmpty);
 })();
 </script>
 </body>
