@@ -1,0 +1,38 @@
+{
+  "chapters": [
+    {
+      "number": 1,
+      "title": "Chapter 1",
+      "date": "2026-12-02",
+      "pages": [
+        "ch01/001.jpg",
+        "ch01/002.jpg",
+        "ch01/003.jpg",
+        "ch01/004.jpg",
+        "ch01/005.jpg",
+        "ch01/006.jpg",
+        "ch01/007.jpg",
+        "ch01/008.jpg",
+        "ch01/009.jpg",
+        "ch01/010.jpg",
+        "ch01/011.jpg",
+        "ch01/012.jpg",
+        "ch01/013.jpg",
+        "ch01/014.jpg",
+        "ch01/015.jpg",
+        "ch01/016.jpg",
+        "ch01/017.jpg",
+        "ch01/018.jpg",
+        "ch01/019.jpg",
+        "ch01/020.jpg",
+        "ch01/021.jpg",
+        "ch01/022.jpg",
+        "ch01/023.jpg",
+        "ch01/024.jpg",
+        "ch01/025.jpg",
+        "ch01/026.jpg",
+        "ch01/027.jpg"
+      ]
+    }
+  ]
+}
