@@ -16,12 +16,19 @@
 
 <header class="topbar">
   <div class="wrap topbar-in">
-    <a class="brand" href="./"><span class="seal" aria-hidden="true">ML</span>Manga Library</a>
-    <a class="topbar-link" href="./">← Library</a>
+    <a class="brand" href="index.html"><span class="seal" aria-hidden="true">ML</span>Manga Library</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="index.html">Home</a>
+      <a href="index.html#library">All Manga</a>
+      <a href="index.html#genres">Genres</a>
+      <a href="index.html#latest">Latest</a>
+    </nav>
   </div>
 </header>
 
 <main>
+  <nav class="crumbs wrap" id="crumbs" aria-label="Breadcrumb" hidden></nav>
+
   <section class="series-head" aria-label="Series">
     <div class="wrap" id="series-head">
       <p class="eyebrow">Loading</p>
@@ -46,8 +53,14 @@
 </main>
 
 <footer class="foot">
-  <div class="wrap">
-    Manga Library · <a href="./">All series</a>
+  <div class="wrap foot-in">
+    <span>Manga Library</span>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="index.html#library">All Manga</a>
+      <a href="index.html#genres">Genres</a>
+      <a href="index.html#latest">Latest</a>
+    </nav>
   </div>
 </footer>
 
@@ -60,21 +73,35 @@
   var list = document.getElementById('chapter-list');
   var empty = document.getElementById('ch-empty');
   var count = document.getElementById('ch-count');
+  var crumbNav = document.getElementById('crumbs');
+
+  function trail(current) {
+    var items = [
+      { label: 'Home', href: L.homeUrl() },
+      { label: 'All Manga', href: L.allUrl() }
+    ];
+    if (current) items.push(current);
+    return items;
+  }
 
   function missing() {
     document.title = 'Series not found · Manga Library';
+    L.crumbs(crumbNav, trail({ label: 'Series not found' }));
     head.textContent = '';
     head.appendChild(L.el('p', 'eyebrow', 'Manga Library'));
     head.appendChild(L.el('h1', 'title', 'Series not found'));
-    var back = L.el('a', 'btn', 'Back to all series');
-    back.href = './';
-    back.style.marginTop = '22px';
-    head.appendChild(back);
+    head.appendChild(L.el('p', 'lede', 'Pick a series from All Manga.'));
+    var actions = L.el('div', 'actions');
+    var back = L.el('a', 'btn', 'All Manga');
+    back.href = L.allUrl();
+    actions.appendChild(back);
+    head.appendChild(actions);
     document.getElementById('chapters').hidden = true;
   }
 
   function renderHead(s, chs) {
     document.title = s.title + ' · Manga Library';
+    L.crumbs(crumbNav, trail({ label: s.title }));
     head.textContent = '';
 
     var grid = L.el('div', 'series-grid');
@@ -110,6 +137,9 @@
     } else {
       actions.appendChild(L.comingSoon());
     }
+    var all = L.el('a', 'btn btn-ghost', 'All Manga');
+    all.href = L.allUrl();
+    actions.appendChild(all);
     info.appendChild(actions);
 
     grid.appendChild(info);
