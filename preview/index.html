@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>Preview · Bharat Rakshak</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23e2432f'/%3E%3Ctext x='16' y='22' font-size='13' font-family='Arial' font-weight='700' text-anchor='middle' fill='%230c0c0e'%3EBR%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Hind:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="../"><span class="seal" aria-hidden="true">BR</span>Bharat Rakshak</a>
+    <a class="topbar-link" href="../">← Site par wapas</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap preview-bar">
+    <p class="kicker">Owner helper</p>
+    <h1 class="reader-title">Preview</h1>
+    <p class="note">
+      Apne phone se pages chuniye. Ye sirf is browser mein dikhta hai.
+      Kuch upload nahi hota aur kahin save nahi hota. Page band karte hi sab chala jaata hai.
+    </p>
+
+    <div>
+      <label class="btn" for="files">Pages chuniye</label>
+      <input class="visually-hidden" id="files" type="file" accept="image/*" multiple>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="num">Chapter no.</label>
+        <input id="num" type="number" min="1" value="1">
+      </div>
+      <div class="field">
+        <label for="ctitle">Chapter ka naam</label>
+        <input id="ctitle" type="text" value="Aarambh">
+      </div>
+    </div>
+
+    <p class="status" id="status" aria-live="polite">Abhi koi page nahi chuna gaya.</p>
+    <p class="note">Pages file ke naam ke hisaab se lagte hain (001, 002, 003...). Naam aise rakhein taaki order sahi rahe.</p>
+  </div>
+
+  <div id="preview-head" class="wrap reader-head"></div>
+  <div id="pages" class="pages" aria-label="Preview pages"></div>
+</main>
+
+<script>
+(function () {
+  var input = document.getElementById('files');
+  var pagesEl = document.getElementById('pages');
+  var status = document.getElementById('status');
+  var numEl = document.getElementById('num');
+  var titleEl = document.getElementById('ctitle');
+  var headEl = document.getElementById('preview-head');
+  var urls = [];
+
+  function clear() {
+    urls.forEach(function (u) { URL.revokeObjectURL(u); });
+    urls = [];
+    pagesEl.innerHTML = '';
+    headEl.innerHTML = '';
+  }
+
+  function render() {
+    clear();
+    var files = Array.prototype.slice.call(input.files || [])
+      .filter(function (f) { return f.type.indexOf('image/') === 0; })
+      .sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
+
+    if (!files.length) {
+      status.textContent = 'Abhi koi page nahi chuna gaya.';
+      return;
+    }
+
+    var n = numEl.value || '1';
+    var t = titleEl.value || ('Chapter ' + n);
+    status.textContent = 'Preview: Chapter ' + n + ' · ' + files.length + ' pages (sirf yahan dikh raha hai)';
+
+    headEl.innerHTML = '';
+    var kick = document.createElement('p');
+    kick.className = 'kicker';
+    kick.textContent = 'Chapter ' + String(n).padStart(2, '0') + ' · preview';
+    var h = document.createElement('h2');
+    h.className = 'reader-title';
+    h.textContent = t;
+    headEl.appendChild(kick);
+    headEl.appendChild(h);
+
+    files.forEach(function (f, i) {
+      var u = URL.createObjectURL(f);
+      urls.push(u);
+      var img = document.createElement('img');
+      img.src = u;
+      img.alt = 'Preview page ' + (i + 1) + ': ' + f.name;
+      img.decoding = 'async';
+      pagesEl.appendChild(img);
+    });
+  }
+
+  input.addEventListener('change', render);
+  function rerender() {
+    if (input.files && input.files.length) render();
+  }
+  numEl.addEventListener('input', rerender);
+  titleEl.addEventListener('input', rerender);
+})();
+</script>
+</body>
+</html>
