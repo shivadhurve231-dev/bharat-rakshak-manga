@@ -79,14 +79,14 @@
   }
 
   // ---------- UI ----------
-  var bar = css(mk("div"), "position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:99999;display:flex;gap:6px;align-items:center;background:#1c1c20;color:#fff;border:1px solid #444;border-radius:12px;padding:8px;font:14px system-ui,sans-serif");
+  var bar = css(mk("div"), "position:fixed;right:12px;bottom:calc(77px + env(safe-area-inset-bottom,0px));z-index:99999;display:flex;gap:6px;align-items:center;background:#1c1c20;color:#fff;border:1px solid #444;border-radius:12px;padding:8px;font:14px system-ui,sans-serif");
   var btn = mk("button", "🎧 Voice Play", "background:#e5383b;color:#fff;border:0;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer");
   var rng = css(mk("input"), "width:80px;display:none"); rng.type = "range"; rng.min = 1; rng.max = 12; rng.value = speed;
   var sel = css(mk("select"), "display:none;background:#121214;color:#fff;border:1px solid #444;border-radius:6px;padding:4px");
   [["hi-IN", "hin+eng", "Hindi"], ["en-US", "eng", "English"]].forEach(function (l) {
     var o = mk("option", l[2]); o.value = l[0] + "|" + l[1]; sel.appendChild(o);
   });
-  var note = mk("div", "", "position:fixed;right:12px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:99999;background:#1c1c20;color:#fff;border-radius:8px;padding:6px 10px;font:12px system-ui,sans-serif;display:none");
+  var note = mk("div", "", "position:fixed;right:12px;bottom:calc(138px + env(safe-area-inset-bottom,0px));z-index:99999;background:#1c1c20;color:#fff;border-radius:8px;padding:6px 10px;font:12px system-ui,sans-serif;display:none");
   bar.appendChild(btn); bar.appendChild(rng); bar.appendChild(sel);
   document.body.appendChild(bar); document.body.appendChild(note);
 
